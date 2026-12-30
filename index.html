@@ -85,6 +85,7 @@ dialog.arr{transition:none}.dh{user-select:none;-webkit-user-select:none;positio
 <main id="app"></main>
 <nav id="nav" aria-label="Secciones"></nav>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
+<input type="file" id="fbk" hidden aria-label="Elegir archivo de copia">
 <div id="toast" popover="manual" role="status"></div>
 <script>
 'use strict';
@@ -264,7 +265,7 @@ metas(){const libre=mio()-enMetas();
 graficos(){return top_('Mis gráficos','mas')+`<section class="card" id="evo">${sEvo()}</section>`+sGastos()+`<h2>Día a día</h2><section class="card" id="cale">${sCal()}</section>`},
 movs(){return top_('Todos los movimientos','mas')+`<input id="q" type="search" placeholder="Buscar" aria-label="Buscar movimientos" value="${esc(V.q)}"><div id="lm" style="margin-top:14px">${listaM()}</div>`},
 copia(){return top_('Copia de seguridad','mas')+sNube()+`<h2>Copia en un archivo</h2><section class="card"><p>${LL?'Tus datos ya se copian solos. Esta copia es por si quieres guardar otra tú misma.':'Tus datos están <b>solo en este celular</b>. Si lo cambias o borras los datos del navegador, se pierden. Guarda una copia cada semana.'}</p><p class="cap" style="margin-top:10px">${S.copia?'Última copia: '+fD(S.copia).toLowerCase():'Todavía no has guardado ninguna copia'}</p><button class="btn" data-a="bk">${ic('copia')}Guardar copia</button><button class="btn b" data-a="bkc">${ic('docs')}Copiar como texto</button><p class="cap" style="margin-top:10px">El texto lo puedes pegar en un chat contigo misma o en una nota. La copia no lleva contraseña: guárdala en un lugar tuyo.</p></section>
- <h2>Recuperar</h2><section class="card"><p>Al recuperar una copia se cambian los datos de ahora por los de la copia${LL?', <b>en todos los celulares conectados</b>':''}.</p><label class="btn b" style="display:flex">${ic('sube')}Elegir archivo<input type="file" id="fbk" accept=".json,application/json,text/plain" class="vh" style="position:absolute;width:1px;min-height:0;height:1px;opacity:0;padding:0"></label><button class="btn b" data-a="f" data-k="pegar">Pegar texto</button></section><button class="btn r" data-a="f" data-k="borrartodo">Borrar todos los datos</button>`}
+ <h2>Recuperar</h2><section class="card"><p>Al recuperar una copia se cambian los datos de ahora por los de la copia${LL?', <b>en todos los celulares conectados</b>':''}.</p><button class="btn b" data-a="elige">${ic('sube')}Elegir archivo</button><button class="btn b" data-a="f" data-k="pegar">Pegar texto</button></section><button class="btn r" data-a="f" data-k="borrartodo">Borrar todos los datos</button>`}
 };
 const chocan=()=>{const t=S.jornadas.map(j=>{const a=difD('2020-01-01',j.fecha)*1440+hm(j.entra);return{f:j.fecha,a,b:a+mins(j.entra,j.sale)}}).sort((x,y)=>x.a-y.a);const i=t.findIndex((x,k)=>k&&x.a<t[k-1].b);return i<0?'':`<div class="avi" style="margin:14px 0 0"><b>Hay dos turnos que coinciden</b> el ${fL(t[i].f).toLowerCase()}. Quizá se apuntó desde los dos celulares. Borra el que sobre.</div>`};
 const filaDia=d=>`<button class="fila" data-a="${d.turnos.length>1?'dia':'f'}" data-k="horas" data-id="${d.turnos[0].id}" data-f="${d.fecha}"><span class="tx"><b>${fL(d.fecha)}</b><small>${turnosT(d)} · ${durP(d)}</small></span><span class="im n">${sol(d.total,1)}<br>${estado(d)}</span></button>`;
@@ -427,6 +428,7 @@ bajaimg(){lienzo(recibo(V.rec)).toBlob(b=>{baja(b,'Recibo '+hoy()+'.png');avisa(
 comimg(){lienzo(recibo(V.rec)).toBlob(async b=>{if(!await comparte(b,'Recibo '+hoy()+'.png'))avisa('Este navegador no deja compartir. Usa Descargar')})},
 bk(){baja(new Blob([textoBK()],{type:'application/json'}),'Copia de mis cuentas '+hoy()+'.json');hechaCopia('Mira en tus descargas que esté el archivo')},
 async bkc(){if(await copia(textoBK()))hechaCopia('Copiado. Pégalo en un lugar seguro');else avisa('No se pudo copiar')},
+elige(){$('#fbk').click()},
 anadir(){const p=porAna;cambia(()=>{S.jornadas.push(...p.dias);S.movs.push(...p.pagos)},'Apuntes añadidos',true);location.hash='trabajo'},
 recuperar(){const d=porRec;cambia(()=>S={...completa(d),listo:true},'Datos recuperados',true);roto=false;pinta();location.hash='inicio'}
 };
