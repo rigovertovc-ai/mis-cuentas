@@ -283,12 +283,19 @@ mama(){const l=yapesPend(),t=mama();return top_('Entregar a mamá','inicio')+`<s
  <h2>Yapes por entregar</h2>${l.length?l.map(({m,queda})=>`<button class="fila" data-a="mov" data-id="${m.id}"><span class="ic">${ic('mano')}</span><span class="tx"><b>${esc(m.nota||'Yape')}</b><small>${fD(m.fecha)}${queda<m.importe?` · queda de ${sol(m.importe)}`:''}</small></span><span class="im n">${sol(queda)}</span></button>`).join(''):'<div class="vacio">No le debes nada a mamá.</div>'}
  ${t?`<button class="btn" data-a="f" data-k="entrega">Entregar a mamá</button>`:''}<button class="btn b" data-a="f" data-k="yape">Apuntar un yape</button>
  <h2>Entregas hechas</h2>${lista(orden(S.movs.filter(m=>m.tipo==='entrega')).slice(0,30),'bcp','Aún no has apuntado entregas.')}`},
+resumenmes(){const T=trabajo(),ms=mesesC().slice().reverse();let acu=0;
+const R=ms.map(m=>{const g=T.dias.filter(d=>d.fecha.startsWith(m)).reduce((s,d)=>s+d.total,0),p=T.pagos.filter(d=>d.fecha.startsWith(m)).reduce((s,d)=>s+d.importe-(d.regalo||0),0);acu+=g-p;return{m,g,p,acu,n:may(MES[+m.slice(5)-1])+' '+m.slice(0,4)}});
+if(!R.length)return top_('Resumen por mes','trabajo')+'<div class="vacio">Todavía no hay meses con horas.</div>';
+const mx=Math.max(1,...R.map(r=>r.g));
+return top_('Resumen por mes','trabajo')+`<section class="card" style="padding:14px 14px 16px"><div style="display:flex;gap:10px;align-items:flex-end;height:160px">${R.map(r=>`<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center"><b style="font-size:12px;white-space:nowrap">${sol(r.g)}</b><div style="width:100%;height:${Math.max(4,Math.round(r.g/mx*100))}%;background:var(--terra);border-radius:8px 8px 0 0;margin-top:4px"></div></div>`).join('')}</div><div style="display:flex;gap:10px;margin-top:6px">${R.map(r=>`<div style="flex:1;text-align:center;font-size:13px">${r.n.slice(0,3)}</div>`).join('')}</div><table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:14px"><thead><tr><th style="text-align:left;padding:6px 4px">Mes</th><th style="padding:6px 4px">Generado</th><th style="padding:6px 4px">Pagado</th><th style="padding:6px 4px">Pendiente total</th></tr></thead><tbody>${R.map(r=>`<tr><td style="text-align:left;padding:6px 4px">${r.n}</td><td style="text-align:right;padding:6px 4px;white-space:nowrap">${sol(r.g)}</td><td style="text-align:right;padding:6px 4px;white-space:nowrap">${sol(r.p)}</td><td style="text-align:right;padding:6px 4px;white-space:nowrap"><b>${sol(r.acu)}</b></td></tr>`).join('')}</tbody></table><p class="cap" style="margin-top:10px">«Pendiente total» suma lo que se debe de todos los meses. Si sale en negativo, se le ha pagado de más.</p></section>`},
 trabajo(){const T=trabajo(),l=[...T.dias].reverse().slice(0,31),m=l.reduce((s,d)=>s+d.cuenta,0);
- return top_('Trabajo')+`<button class="card hero" data-a="f" data-k="ajustes" style="padding:16px 18px">Tarifa: <b>${S.tarifa?solR(S.tarifa,1)+' por hora':'sin poner'}</b><span class="cap" style="display:block">Toca para ${S.tarifa?'cambiarla':'ponerla antes de apuntar horas'}</span></button>
- <div class="f2">${S.activo?`<button class="btn" data-a="salir">Salgo ahora</button>`:`<button class="btn b" data-a="entrar">Entro ahora</button>`}<button class="btn ${S.activo?'b':''}" data-a="f" data-k="horas">Apuntar horas</button></div>
+ return top_('Trabajo')+`<p class="cap" style="margin:-6px 0 14px">Tarifa: <b>${S.tarifa?solR(S.tarifa,1)+' por hora':'sin poner'}</b> · <button data-a="f" data-k="ajustes" style="color:var(--terra);font-weight:500;min-height:44px">${S.tarifa?'Cambiar':'Poner tarifa'}</button></p>
+ <button class="card" data-a="ir" data-k="pagos"><div class="lin"><span>Me deben</span><b class="n" style="font-size:22px" data-cif="${T.falta}" data-d>${sol(T.falta,1)}</b></div><span class="cap">Ver detalle</span></button>
+ <div class="f2" style="margin-top:14px">${S.activo?`<button class="btn" data-a="salir">Salgo ahora</button>`:`<button class="btn b" data-a="entrar">Entro ahora</button>`}<button class="btn ${S.activo?'b':''}" data-a="f" data-k="horas">Apuntar horas</button></div>
  ${S.activo?`<p class="cap" style="margin-top:10px">Entraste ${fD(S.activo.fecha).toLowerCase()} a las ${hF(S.activo.entra)}. <button data-a="noentrar" style="color:var(--terra);font-weight:500;min-height:44px">Cancelar</button></p>`:''}
- <button class="card" data-a="ir" data-k="pagos" style="margin-top:14px"><div class="lin"><span>Me deben</span><b class="n" style="font-size:22px" data-cif="${T.falta}" data-d>${sol(T.falta,1)}</b></div><span class="cap">Ver sus pagos y el detalle por día</span></button>${T.dias.length?`<a class="btn b" href="#recibo">${ic('sube')}Enviar cuenta a mi jefa</a>`:''}
- ${chocan()}<h2>Días trabajados</h2>${l.map(filaDia).join('')||'<div class="vacio">Pulsa «Apuntar horas» para añadir tu primer día.</div>'}${l.length?`<div class="card lin" style="padding:16px 18px"><span>${l.length<T.dias.length?'Últimos 31 días':'Total'}<small class="cap" style="display:block">${dur(m)} pagadas</small></span><b class="n" style="font-size:22px" data-cif="${l.reduce((s,d)=>s+d.total,0)}" data-d>${sol(l.reduce((s,d)=>s+d.total,0),1)}</b></div>`:''}`},
+ ${T.dias.length?`<a class="btn b" href="#recibo" style="margin-top:14px">${ic('sube')}Enviar cuenta a mi jefa</a>`:''}
+ <p style="text-align:center;margin:12px 0"><button class="lk" data-a="ir" data-k="resumenmes" style="min-height:44px">Ver resumen por mes</button></p>
+ ${chocan()}<h2>Días trabajados</h2>${l.map(filaDia).join('')||'<div class="vacio">Pulsa «Apuntar horas» para añadir tu primer día.</div>'}${l.length?`<div class="card lin" style="padding:16px 18px"><span>${l.length<T.dias.length?'Últimos 31 días':'Total'}<small class="cap" style="display:block">${dur(m)} pagadas</small></span><b class="n" style="font-size:22px" data-cif="${l.reduce((s,d)=>s+d.total,0)}" data-d>${sol(l.reduce((s,d)=>s+d.total,0),1)}</b></div>`:''}<div style="height:90px"></div>`},
 pagos(){const T=trabajo();return top_('Pagos de mi jefa','trabajo')+`<section class="card" style="padding:12px"><div class="tres"><div><span class="cap">Trabajado</span><b class="n" data-cif="${T.total}">${sol(T.total)}</b></div><div><span class="cap">Pagado</span><b class="n" data-cif="${T.pagado}">${sol(T.pagado)}</b></div><div class="t"><span class="cap">${T.favor?'Adelanto':'Falta'}</span><b class="n" data-cif="${T.favor||T.falta}">${sol(T.favor||T.falta)}</b></div></div></section>
  ${T.favor?`<p class="cap" style="margin-top:10px">Tienes un adelanto de ${sol(T.favor)}. Se descontará de tus próximos días.</p>`:''}${(x=>x?`<p class="cap" style="margin-top:10px">Además, te ha regalado ${sol(x)}. No se descuenta.</p>`:'')(T.pagos.reduce((s,p)=>s+(p.regalo||0),0))}
  <button class="btn" data-a="f" data-k="pagojefa">Apuntar un pago</button><a class="btn b" href="#recibo">Enviar cuenta a mi jefa</a>
@@ -430,19 +437,47 @@ async function guardaOZ(){const L=ozL;if(!L)return;ozL=null;const a=new Set(S.mo
 /* ---------- cuenta para la jefa: un mes, una línea por turno y lo que queda ---------- */
 const nP=c=>(c<0?'-':'')+(Math.abs(c)/100).toFixed(2),fDM=f=>f.slice(8)+' '+MES[+f.slice(5,7)-1].slice(0,3).toLowerCase(),hC=t=>{const[h,m]=t.split(':');return(h%12||12)+(m==='00'?'':':'+m)};
 const mesesC=()=>{const T=trabajo();return[...new Set([...T.dias,...T.pagos].map(d=>d.fecha.slice(0,7)))].sort().reverse()};
-function cuentaDe(m){const T=trabajo(),su=(l,k)=>l.reduce((s,d)=>s+d[k],0),en=l=>l.filter(d=>d.fecha.startsWith(m)),an=l=>l.filter(d=>d.fecha<m+'-01'),neto=l=>l.reduce((s,p)=>s+p.importe-(p.regalo||0),0),dias=en(T.dias),pagos=en(T.pagos),ant=su(an(T.dias),'total')-neto(an(T.pagos)),sub=ant+su(dias,'total'),pag=neto(pagos),mes=may(MES[+m.slice(5)-1]);
- return{m,mes,ant,dias:dias.map(d=>[`${fDM(d.fecha)} (${d.turnos.map(j=>hC(j.entra)+'-'+hC(j.sale)+(j.doble&&!j.fijo?' doble':'')).join(' y ')})`,d.total]),pagos:pagos.filter(p=>p.importe>(p.regalo||0)).map(p=>[fDM(p.fecha)+(cta(p.cuenta)?` (${p.cuenta==='efe'?'efectivo':cta(p.cuenta).nombre})`:''),p.importe-(p.regalo||0),p.regalo?` + ${nP(p.regalo)} de regalo`:'']),sub,pag,queda:sub-pag,cerrado:m!==mesesC()[0]}}
+function cuentaDe(m){const T=trabajo(),mes=may(MES[+m.slice(5)-1]);let need=Math.max(0,T.falta||0);const pend=new Map();
+ for(const d of [...T.dias].sort((x,y)=>y.fecha.localeCompare(x.fecha))){if(need<=0)break;const t=Math.min(d.total,need);if(t>0)pend.set(d.fecha,t);need-=t}
+ const enM=d=>d.fecha.startsWith(m);
+ const full=T.dias.filter(d=>enM(d)&&pend.get(d.fecha)===d.total&&d.total>0);
+ const parcial=T.dias.find(d=>enM(d)&&pend.has(d.fecha)&&pend.get(d.fecha)<d.total);
+ const dias=full.map(d=>[`${fDM(d.fecha)} (${d.turnos.map(j=>hC(j.entra)+'-'+hC(j.sale)+(j.doble&&!j.fijo?' doble':'')).join(' y ')})`,d.total]);
+ const sub=dias.reduce((s,x)=>s+x[1],0), rem=parcial?pend.get(parcial.fecha):0;
+ return{m,mes,ant:rem,dias,pagos:[],sub,pag:0,queda:sub+rem,cerrado:m!==mesesC()[0]}}
 const pieC=C=>C.queda<0?'ADELANTO: '+nP(-C.queda):C.queda===0?'TODO PAGADO':(C.cerrado?'QUEDÓ POR PAGAR: ':'QUEDA POR PAGAR: ')+nP(C.queda);
 const lisC=C=>[C.ant?[(C.ant<0?'Adelanto anterior: ':'Saldo anterior: ')+nP(Math.abs(C.ant))]:0,C.dias.length?['TURNOS:',C.dias,'Subtotal generado: '+nP(C.sub)]:0,C.pagos.length?['PAGOS RECIBIDOS:',C.pagos,'Total pagado: '+nP(C.pag)]:0].filter(Boolean);
 const pagarme=()=>[['Yape',S.pYape],['Cuenta BCP soles',S.pCta],['CCI (otros bancos)',S.pCci]].filter(x=>x[1]).map(([a,b])=>a+': '+b).join('\n');
 const textoC=C=>[`📌 *CUENTA ${C.mes.toUpperCase()}*`,...lisC(C).flatMap(([t,l,p])=>l?['',`*${t}*`,...l.map(([a,b,c=''])=>`• ${a}: ${nP(b)}${c}`),`*${p}*`]:['',t]),'',`✅ *${pieC(C)}*`].join('\n');
 const saluC=C=>`${S.jefa||'Hola'}, le mando mi cuenta de ${C.mes.toLowerCase()}.${C.cerrado?'':C.queda>0?` Queda pendiente ${nP(C.queda)}.`:C.queda<0?` Hay un adelanto de ${nP(-C.queda)}.`:' Está todo pagado.'}${!C.cerrado&&C.queda>0&&pagarme()?'\n\nPuede pagarme por:\n'+pagarme():''}`;
-function lienzo(C){const w=1080,c=document.createElement('canvas'),x=c.getContext('2d'),A='#25355c',N='#1d2430',p=110;
- const dib=v=>{let y=165;const T=(t,X,s,b,col,al='left')=>{x.font=`${b} ${s}px Roboto,system-ui,sans-serif`;const an=al==='center'?800:w-X-90;while(x.measureText(t).width>an&&s>24)x.font=`${b} ${--s}px Roboto,system-ui,sans-serif`;if(v){x.fillStyle=col;x.textAlign=al;x.fillText(t,X,y)}},li=()=>{if(v){x.fillStyle='#d5dbe6';x.fillRect(p,y,w-2*p,3)}};
-  T('📌 CUENTA '+C.mes.toUpperCase(),p,60,700,A);y+=26;
-  lisC(C).forEach(([t,l,f],i)=>{if(i){y+=34;li()}y+=70;T(t,p,42,l?700:400,l?A:N);if(l){for(const[a,b,c='']of l){y+=58;T('•',p+34,42,400,N);T(`${a}: ${nP(b)}${c}`,p+72,42,400,N)}y+=66;T(f,p,42,700,N)}});
-  y+=48;if(v){x.beginPath();x.roundRect(p,y,w-2*p,112,14);x.fillStyle='#dcf7e6';x.fill();x.strokeStyle='#3f9a63';x.lineWidth=3;x.stroke()}y+=73;T('✅ '+pieC(C),p+30,46,700,'#2c7d4c');return y+130};
- c.width=w;c.height=dib(false);x.fillStyle='#f4f7fc';x.fillRect(0,0,w,c.height);x.beginPath();x.roundRect(50,46,w-100,c.height-92,26);x.fillStyle='#fff';x.fill();x.strokeStyle=A;x.lineWidth=5;x.stroke();dib(true);return c}
+function lienzo(C){const w=1080,p=90,c=document.createElement('canvas'),x=c.getContext('2d');
+ const F=(b,s)=>`${b} ${s}px Roboto,system-ui,sans-serif`;
+ const dib=v=>{let y=150;
+  const T=(t,X,yy,s,b,col,al='left',mx=w-2*p-80)=>{if(!v)return;x.font=F(b,s);while(x.measureText(t).width>mx&&s>22){s--;x.font=F(b,s)}x.font=F(b,s);x.fillStyle=col;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(t,X,yy)};
+  const L=yy=>{if(!v)return;x.fillStyle='#eadcd2';x.fillRect(p+40,yy,w-2*p-80,2)};
+  T('Detalle de días trabajados',p+40,y,58,700,'#b4583b');y+=50;
+  T('Resumen de horas y honorarios · '+C.mes,p+40,y,30,400,'#7a625b');y+=64;
+  T('Fecha',p+40,y,32,700,'#ab666b');T('Horario',p+400,y,32,700,'#ab666b',"left",260);T('Importe',w-p-40,y,32,700,'#ab666b','right');y+=22;L(y);y+=42;
+  let sumD=0;
+  for(const [l,t] of C.dias){const m=l.match(/^(.*?) \((.*)\)$/),f=m?m[1]:l,h=(m?m[2]:'').replace(/-/g,' a ');sumD+=t;
+   T(f,p+40,y,32,400,'#3b2a26','left',320);T(h,p+400,y,32,400,'#3b2a26','left',260);T('S/ '+nP(t),w-p-40,y,32,400,'#3b2a26','right');y+=22;L(y);y+=40}
+  if(v){x.setLineDash([10,8]);x.strokeStyle='#d8c4b8';x.lineWidth=2;x.beginPath();x.moveTo(p+40,y);x.lineTo(w-p-40,y);x.stroke();x.setLineDash([])}
+  y+=44;const nd=C.dias.length;
+  T(`Total días trabajados (${nd} ${nd===1?'día':'días'})`,p+40,y,30,400,'#3b2a26');T('S/ '+nP(sumD),w-p-40,y,30,400,'#3b2a26','right');y+=52;
+  if(C.ant){T(C.ant<0?'Adelanto anterior':'Saldo pendiente del último pago',p+40,y,30,400,'#3b2a26');T('S/ '+nP(Math.abs(C.ant)),w-p-40,y,30,400,'#3b2a26','right');y+=52}
+  if(C.pagos.length){y+=8;T('Pagos recibidos',p+40,y,30,700,'#ab666b');y+=52;
+   for(const [l,imp,reg] of C.pagos){T(l+(reg?' ('+reg.trim()+')':''),p+40,y,30,400,'#3b2a26','left',640);T('S/ '+nP(imp),w-p-40,y,30,400,'#3b2a26','right');y+=52}
+   T('Total pagado',p+40,y,30,700,'#3b2a26');T('S/ '+nP(C.pag),w-p-40,y,30,700,'#3b2a26','right');y+=52}
+  y+=20;
+  if(v){x.beginPath();x.roundRect(p,y,w-2*p,120,20);x.fillStyle='#f4e2d9';x.fill()}
+  const q=C.queda;
+  T(q<0?'Adelanto':q===0?'Todo pagado':(C.cerrado?'Quedó por pagar':'Queda por pagar'),p+40,y+74,38,700,'#b4583b');
+  T(q===0?'S/ 0.00':'S/ '+nP(Math.abs(q)),w-p-40,y+74,44,700,'#b4583b','right');
+  return y+120+60};
+ c.width=w;c.height=dib(false)+60;const H=c.height;
+ x.fillStyle='#fbf5ee';x.fillRect(0,0,w,H);
+ x.beginPath();x.roundRect(60,60,w-120,H-120,30);x.fillStyle='#fffdfb';x.fill();x.strokeStyle='#eadcd2';x.lineWidth=4;x.stroke();
+ dib(true);return c}
 const cuentaV=()=>{const l=mesesC();if(!l.includes(V.rec))V.rec=l[0];return V.rec?cuentaDe(V.rec):null};
 
 /* ---------- guardar, copiar ---------- */
